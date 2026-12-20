@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Restaurant spend optimizer</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:,">
+  <script src="/static/vendor/chart.umd.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">Spend optimizer <span class="muted">CM2: ads + discounts</span></div>
+  <nav>
+    <button data-tab="planner" class="active">Planner</button>
+    <button data-tab="market">Market view</button>
+    <button data-tab="model">What the model learned</button>
+    <button data-tab="data">Data</button>
+  </nav>
+  <div id="source" class="muted small"></div>
+</header>
+
+<main>
+  <!-- PLANNER -->
+  <section id="planner" class="tab active">
+    <div class="card form-row">
+      <label>Restaurant<select id="p-rest"></select></label>
+      <label>Budget per day (₹)<input id="p-budget" type="number" min="0" step="10" value="500"></label>
+      <label>Max ₹ per extra order<input id="p-limit" type="number" min="1" step="5" placeholder="25% of order value"></label>
+      <label>Style
+        <select id="p-mode">
+          <option value="bold">Bold: plan on the likely case</option>
+          <option value="careful">Careful: plan on the pessimistic case</option>
+        </select>
+      </label>
+      <div class="checks" id="p-platforms"></div>
+      <button id="p-go" class="primary">Plan my spend</button>
+    </div>
+
+    <div id="p-out" class="hidden">
+      <div class="card headline" id="p-headline"></div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Where the money goes</h3>
+          <table id="p-lines"></table>
+          <p class="muted small" id="p-stop"></p>
+        </div>
+        <div class="card">
+          <h3>Are today's offers earning their cost?</h3>
+          <div id="p-current"></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Ads: extra orders per day vs ₹ per day</h3>
+          <canvas id="c-ads" height="220"></canvas>
+          <p class="muted small" id="p-ads-src"></p>
+        </div>
+        <div class="card">
+          <h3>Discounts: what each offer level costs per extra order</h3>
+          <canvas id="c-disc" height="220"></canvas>
+          <p class="muted small">Each dot is a real offer (₹20 off, ₹30 off, …). Lower is better. The dashed line is your limit.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKET -->
+  <section id="market" class="tab">
+    <div class="card form-row">
+      <label>Restaurant<select id="m-rest"></select></label>
+      <label>Platform<select id="m-plat"></select></label>
+      <button id="m-go" class="primary">Show</button>
+    </div>
+    <div id="m-out" class="hidden">
+      <div class="card">
+        <h3>Estimated orders per day <span class="muted small">(from new ratings; band = rating-share assumption)</span></h3>
+        <canvas id="c-orders" height="110"></canvas>
+        <p class="muted small">Shaded bars: days the model flagged as a likely ad push (unexplained jump). Orange: owner-reported ad spend.</p>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>Slice of the competitor group's orders</h3>
+          <canvas id="c-share" height="200"></canvas>
+        </div>
+        <div class="card">
+          <h3>Competitor group <span class="muted small" id="m-cohort"></span></h3>
+          <table id="m-rivals"></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODEL -->
+  <section id="model" class="tab">
+    <div class="grid2">
+      <div class="card">
+        <h3>What makes a slice bigger</h3>
+        <table id="mo-factors"></table>
+        <p class="muted small" id="mo-fit"></p>
+      </div>
+      <div class="card">
+        <h3>Ads: how the model sizes them</h3>
+        <div id="mo-ads"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Likely ad pushes spotted <span class="muted small">(jumps nothing visible explains)</span></h3>
+      <div class="scroll"><table id="mo-bursts"></table></div>
+    </div>
+    <div class="card">
+      <h3>Starting assumptions</h3>
+      <pre id="mo-assume"></pre>
+    </div>
+  </section>
+
+  <!-- DATA -->
+  <section id="data" class="tab">
+    <div class="card" id="d-summary"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Upload scraped data</h3>
+        <p class="small">Scrape CSV (required) and owner ad log CSV (optional). Templates:
+          <a href="/api/template/scrape" download="scrape_template.csv">scrape</a> ·
+          <a href="/api/template/ads" download="ads_template.csv">ads log</a></p>
+        <label>Scrape CSV<input type="file" id="d-scrape" accept=".csv"></label>
+        <label>Ad log CSV (optional)<input type="file" id="d-ads" accept=".csv"></label>
+        <button id="d-upload" class="primary">Upload and rebuild model</button>
+      </div>
+      <div class="card">
+        <h3>Or paste CSV</h3>
+        <textarea id="d-paste-scrape" rows="6" placeholder="Paste scrape CSV, header row first"></textarea>
+        <textarea id="d-paste-ads" rows="3" placeholder="Optional: paste ad log CSV"></textarea>
+        <button id="d-paste" class="primary">Load pasted data</button>
+        <hr>
+        <h3>Or generate dummy data</h3>
+        <div class="form-row">
+          <label>Seed<input id="d-seed" type="number" value="7"></label>
+          <label>Days<input id="d-days" type="number" value="90" min="20" max="365"></label>
+          <button id="d-dummy">Generate</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Columns</h3>
+      <div class="grid2"><table id="d-cols-scrape"></table><table id="d-cols-ads"></table></div>
+    </div>
+    <div id="d-msg"></div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

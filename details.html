@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>₹100 adviser</title>
+<meta name="claude:search" content="A practice tool that tells a small restaurant where its next ₹100 of marketing should go: ads or offers on Swiggy or Zomato, or nowhere. Pick one of ten made-up restaurants, read the advice, see the working in five steps, compare nearby rivals, and play 30 days as the owner. Lavender and white, with a gain and loss scale. Also known as a marketing spend simulator or ad budget calculator.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17101f);--ink:light-dark(#24163a,#f1eafa);--soft:light-dark(#5d5070,#b9abcc);--note:light-dark(#cbbbe6,#3b2b57);--pale:light-dark(#f3eefb,#22182f);--line:light-dark(#d9cfe9,#41335a);--gain:light-dark(#5b2bb5,#b493ff);--loss:light-dark(#c8371b,#ff8a6b);--mark:#ffb81c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Mukta,system-ui,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(26px,4vw,34px)}p{margin:0;max-width:66ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1080px;margin:auto;display:grid;gap:20px}
+select,button,input{font:inherit;color:inherit}
+select,button{min-height:46px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);padding:6px 14px}
+button{font-weight:600;cursor:pointer}button.go{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.small{font-size:15px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{display:grid;gap:4px;font-size:15px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<header class="band" style="background:var(--note)">
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:baseline}
+.top h1{font-size:24px}#call{font-size:clamp(34px,6.2vw,56px)}
+.board{background:var(--bg);border-radius:16px;padding:18px clamp(12px,3vw,28px) 14px}
+.opt{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.opt:first-child{border:0}.opt b{font-weight:600;line-height:1.2}
+.lane{position:relative;height:38px}
+.lane i{position:absolute;display:block}
+.zero{left:50%;top:-8px;bottom:-8px;width:2px;background:var(--ink)}
+.range{top:17px;height:4px;border-radius:2px;opacity:.35}
+.bar{top:8px;height:22px;border-radius:4px}
+.val{position:absolute;top:6px;font-weight:600;white-space:nowrap;background:var(--bg);padding:0 4px;border-radius:4px}
+.pick b::after{content:"₹100 goes here";display:block;width:max-content;background:var(--mark);color:#24163a;font-size:13px;padding:1px 8px;border-radius:4px;margin-top:3px}
+.truth{width:14px;height:14px;top:12px;background:var(--mark);border:2px solid var(--ink);transform:translateX(-7px) rotate(45deg)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);padding-left:128px}
+@media(max-width:560px){.opt{grid-template-columns:1fr;gap:2px}.ends{padding-left:0}.pick b::after{display:inline-block;margin:0 0 0 8px}.zero{top:0;bottom:0}}
+</style>
+<div class="in">
+<div class="top"><h1>₹100 adviser</h1><p class="small" style="color:var(--ink)">Practice version. Every restaurant and number here is made up.</p></div>
+<div class="row"><label for="shop">Pick a restaurant<select id="shop"></select></label><button id="next" type="button">Next restaurant</button></div>
+<div><h2 id="call"></h2><p id="why" style="margin-top:12px;font-size:19px"></p></div>
+<div class="board"><div id="opts"></div><div class="ends"><span>₹100 lost</span><span>₹100 gained</span></div>
+<p class="small" style="margin-top:10px">The bar is our best guess of what each ₹100 earns or loses after paying for itself. The thin line shows how far off the guess could be.</p>
+<div class="row" style="margin-top:12px"><button id="peek" type="button" aria-pressed="false">Show the hidden answer</button><p id="peekText" class="small" style="flex:1 1 260px"></p></div></div>
+</div></header>
+
+<section class="band"><style>
+.days{display:flex;align-items:flex-end;gap:1px;height:150px;border-bottom:2px solid var(--ink)}
+.days i{flex:1;background:var(--line)}.days .ads{background:var(--gain)}.days .offer{background:var(--mark)}
+.avg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.avg div{border-top:8px solid var(--line);padding-top:8px}.avg strong{display:block;font:700 34px/1.1 "Baloo 2",sans-serif}
+</style><div class="in">
+<h2>It compares days with spending to days without</h2>
+<p>This is an on/off test. Some days the restaurant runs ads, some days an offer, and some days nothing. Each thin bar is one day of orders.</p>
+<div class="row"><label for="app">App<select id="app"></select></label></div>
+<div class="days" id="days" role="img" aria-label="Orders each day, coloured by what was running"></div>
+<div class="avg" id="avg"></div>
+<p class="small">These are plain averages. The adviser also allows for weekends, rainy days and rivals' offers, so its numbers below differ a little.</p>
+</div></section>
+
+<section class="band" style="background:var(--pale)"><style>
+#steps{display:grid;gap:0;margin:0;padding:0;list-style:none}
+#steps li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:16px 0;border-top:1px solid var(--line);align-items:center}
+#steps h3{font-size:20px}#steps strong{font:700 30px/1 "Baloo 2",sans-serif;text-align:right}#steps p{grid-column:1}
+#steps li>strong{grid-row:1/span 2;grid-column:2}
+@media(max-width:560px){#steps strong{font-size:24px}}
+</style><div class="in">
+<h2 id="stepHead"></h2><ol id="steps"></ol>
+</div></section>
+
+<section class="band"><style>
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:600;font-size:15px;color:var(--soft)}th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-weight:600;white-space:nowrap}
+</style><div class="in">
+<h2 id="rivHead"></h2>
+<p>Competition here means nearby restaurants with similar food. We can see their offer and their new ratings, but not their orders.</p>
+<div class="scroll"><table><thead><tr><th>Rival</th><th>Offer</th><th>New ratings a day, no offer</th><th>With offer</th><th>Change</th></tr></thead><tbody id="riv"></tbody></table></div>
+<p id="rivText"></p>
+</div></section>
+
+<section class="band" style="background:var(--note)"><div class="in">
+<h2>Act as the owner for 30 days</h2>
+<p>Choose where you put ₹100 a day, then see what happens. Press it a few times. The result moves around each time, as real months do.</p>
+<div class="row"><label for="bet">My ₹100 a day goes to<select id="bet"></select></label><button class="go" id="play" type="button">Play 30 days</button></div>
+<p id="result" style="font-size:21px;font-weight:600" aria-live="polite">You haven't played yet.</p><p id="tally" class="small" style="color:var(--ink)"></p>
+</div></section>
+
+<section class="band"><style>
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px;align-items:start}
+input[type=range]{width:100%;height:44px;accent-color:var(--gain)}
+.score{display:grid;gap:14px}.score div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center}
+.score span{display:block;background:var(--pale);border-radius:6px}.score i{display:block;font-style:normal;font-weight:600;background:var(--gain);color:var(--bg);border-radius:6px;padding:8px 12px;white-space:nowrap}
+</style><div class="in">
+<h2>Change these and watch the advice move</h2>
+<div class="knobs">
+<label for="left"><span>Out of a ₹100 sale, <b id="leftVal"></b> is left after food, packing and commission</span><input type="range" id="left" min="20" max="60" step="1"><span class="small">This is CM1. We guessed it, because nobody has told us the real one.</span></label>
+<label for="source"><span>What do we know about orders?</span><select id="source"><option value="orders">Real order counts</option><option value="ratings">Only ratings (1 rating = 10 orders)</option></select><span class="small">Ratings are what anyone can see from outside.</span></label>
+<label for="weeks"><span>How long have we watched?</span><select id="weeks"><option value="4">4 weeks</option><option value="8">8 weeks</option><option value="12" selected>12 weeks</option><option value="24">24 weeks</option></select></label>
+</div>
+<h2 style="margin-top:20px">With real orders it is right far more often</h2>
+<p>We made up 300 groups of 10 restaurants and checked each answer. When the adviser said "spend", this is how often the spending really made money.</p>
+<div class="score"><div><b>Real orders</b><span><i style="width:91%">91 in 100</i></span></div><div><b>Only ratings</b><span><i style="width:63%">63 in 100</i></span></div></div>
+<p>Watching for longer did not help ratings. With 24 weeks, real orders reached 94 in 100 and ratings stayed at 62. When we changed our assumptions, real orders ranged from 87 to 91 and ratings from 61 to 83.</p>
+<p class="small">This shows the method works in a world we invented. It does not show how real restaurants will behave.</p>
+</div></section>
+
+<section class="band" style="background:var(--pale)"><style>dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px 32px;margin:0}dt{font-weight:600}dd{margin:0}</style><div class="in">
+<h2>Words we use</h2>
+<dl><div><dt>Ads</dt><dd>You pay the app to show you higher up. You pay whether or not people order.</dd></div>
+<div><dt>Offer</dt><dd>You cut the price. Regular customers take the cut too, so it costs more than it looks.</dd></div>
+<div><dt>Extra orders</dt><dd>Orders that came only because you spent. Not all orders that day.</dd></div>
+<div><dt>CM1</dt><dd>What is left from a sale after food, packing and the app's commission.</dd></div>
+<div><dt>Normal day</dt><dd>The orders you would have got without spending anything.</dd></div>
+<div><dt>Test first</dt><dd>It looks good, but we are less than 75% sure. Try it for two weeks before spending more.</dd></div></dl>
+</div></section>
+
+<script src="engine.js"></script>
+<script>{
+const $=id=>document.getElementById(id),rs=n=>(n<0?'−':'')+'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN'),one=n=>(Math.round(n*10)/10).toFixed(1);
+const SEED=85,worlds={},world=w=>worlds[w]||(worlds[w]=makeWorld(SEED,w*7,SHOPS));
+const st={shop:0,app:'',source:'orders',weeks:12,left:{},peek:false,bet:'',wins:{}};
+const label=o=>o.kind==='ads'?o.app+' ads':o.app+' offer';
+$('shop').innerHTML=SHOPS.map((s,i)=>`<option value="${i}">${s.name} (${s.food}, ${s.area})</option>`).join('');
+function draw(){
+  const w=world(st.weeks),left=SHOPS.map((s,i)=>st.left[i]??null),all=advise(w,{source:st.source,left}),a=all[st.shop],s=a.shop,b=a.best,me=w[st.shop];
+  $('shop').value=st.shop;$('source').value=st.source;$('weeks').value=st.weeks;$('left').value=a.left;$('leftVal').textContent=rs(a.left);
+  const real=o=>truth(s,APPS.indexOf(o.app),o.kind,a.left),sure=Math.round(b.sure*10);
+  $('call').textContent=a.call==='spend'?`Put the next ₹100 into ${label(b).replace('offer','offers')}`:a.call==='test'?`Test ${label(b).replace('offer','offers')} first`:'Keep your ₹100';
+  const sales=b.extra*s.bill;
+  $('why').textContent=a.call==='keep'?`Nothing here is likely to pay for itself. The closest is ${label(b)}, which would lose about ${rs(Math.abs(b.gain))} of every ₹100.`:
+    `Each ₹100 should bring about ${one(b.extra)} extra orders and ${rs(sales)} of extra sales. After food, packing, commission and the ₹100 itself, about ${rs(b.gain)} is left. `+(a.call==='spend'?(sure>9?'We are almost certain it makes money.':`We are about ${sure} in 10 sure it makes money.`):`But we are only about ${sure} in 10 sure, so try it for two weeks before spending more.`);
+  const X=g=>50+Math.max(-100,Math.min(100,g))/2,rows=[...a.options.map(o=>({...o,n:label(o)})),{n:'Keep it',gain:0,low:0,high:0,kind:'keep'}].sort((x,y)=>y.gain-x.gain);
+  $('opts').innerHTML=rows.map(o=>{const g=o.gain,x=X(g),c=g>=0?'var(--gain)':'var(--loss)',pick=(a.call==='spend'&&o.name===b.name)||(a.call==='keep'&&o.kind==='keep');
+    const side=g>=0?(X(o.high)>84?`right:${50+2}%`:`left:calc(${Math.max(x,X(o.high))}% + 8px)`):(X(o.low)<16?`left:${50+2}%`:`right:calc(${100-Math.min(x,X(o.low))}% + 8px)`);
+    return`<div class="opt${pick?' pick':''}"><b>${o.n}</b><div class="lane"><i class="zero"></i>${o.kind==='keep'?`<span class="val" style="left:calc(50% + 8px)">₹0</span>`:`<i class="range" style="left:${X(o.low)}%;width:${X(o.high)-X(o.low)}%;background:${c}"></i><i class="bar" style="left:${Math.min(50,x)}%;width:${Math.abs(x-50)}%;background:${c}"></i><span class="val" style="${side}">${g>0?'+':''}${rs(g)}</span>${st.peek?`<i class="truth" style="left:${X(real(o))}%" title="Hidden answer ${rs(real(o))}"></i>`:''}`}</div></div>`}).join('');
+  $('peek').textContent=st.peek?'Hide the hidden answer':'Show the hidden answer';$('peek').setAttribute('aria-pressed',st.peek);
+  const top=a.options.map(o=>({n:label(o),g:real(o)})).sort((x,y)=>y.g-x.g)[0],got=real(b);
+  $('peekText').textContent=!st.peek?'We invented this restaurant, so we know the true answer. The adviser never sees it.':
+    `The yellow diamonds are the truth. ${a.call==='spend'?(got>0?`The advice was right. Each ₹100 on ${label(b)} really earns ${rs(got)}.`:`The advice was wrong here. Each ₹100 on ${label(b)} really loses ${rs(-got)}.`):a.call==='keep'?(top.g>0?`The advice was too careful. Each ₹100 on ${top.n} really earns ${rs(top.g)}.`:'The advice was right. Every option really loses money.'):`The test would help here: each ₹100 on ${label(b)} really ${got>0?'earns':'loses'} ${rs(Math.abs(got))}.`}`;
+  // on/off days
+  const apps=me.apps.filter(Boolean);if(!apps.some(x=>x.app===st.app))st.app=b.app;
+  $('app').innerHTML=apps.map(x=>`<option${x.app===st.app?' selected':''}>${x.app}</option>`).join('');
+  const A=apps.find(x=>x.app===st.app),see=x=>st.source==='orders'?x.orders:x.ratings*10,max=Math.max(...A.log.map(see));
+  $('days').innerHTML=A.log.map(x=>`<i class="${x.did}" style="height:${100*see(x)/max}%"></i>`).join('');
+  const av=k=>mean(A.log.filter(x=>x.did===k).map(see));
+  $('avg').innerHTML=[['none','No spending','var(--line)'],['ads',`${rs(s.ads)} of ads`,'var(--gain)'],['offer',`${rs(s.offer)} off`,'var(--mark)']].map(([k,t,c])=>`<div style="border-color:${c}">${t}<strong>${one(av(k))}</strong><span class="small">${st.source==='orders'?'orders a day':'guessed orders a day'}</span></div>`).join('');
+  // five steps
+  $('stepHead').textContent=`How it judged ${label(b)}`;
+  const out=b.perDay*a.keep;
+  $('steps').innerHTML=[
+   ['Work out a normal day',`With no spending, ${s.name} gets about this many orders a day on ${b.app}.`,one(b.normal)],
+   ['Count the extra orders',b.kind==='ads'?`On a day with ${rs(s.ads)} of ads, about this many more come in.`:`On a day with ${rs(s.offer)} off, about this many more come in.`,(b.perDay>=0?'+':'−')+one(Math.abs(b.perDay))],
+   ['See what those orders leave',`An order is ${rs(s.bill)}. About ${rs(a.keep)} of it stays after food, packing and commission. So the extra orders leave this much.`,rs(out)],
+   ['Take away the cost',b.kind==='ads'?'This is what the ads cost for the day.':`The extra customers get ${rs(s.offer)} off. So do about 6 in 10 regulars, who would have come anyway. Together that costs this much a day.`,'−'+rs(b.cost)],
+   ['Turn it into ₹100',`${rs(out)} minus ${rs(b.cost)}, worked out for every ₹100 spent. ${a.call==='spend'?'It is above zero and we are sure enough, so spend.':a.call==='test'?'It is above zero, but we are not sure enough, so test.':'It is below zero, so keep the money.'}`,(b.gain>0?'+':'')+rs(b.gain)]
+  ].map(([h,p,n])=>`<li><h3>${h}</h3><p>${p}</p><strong>${n}</strong></li>`).join('');
+  // rivals
+  const c=a.detail.find(x=>x.app===st.app).clue;
+  $('rivHead').textContent=`${s.food} rivals near ${s.area}, on ${st.app}`;
+  $('riv').innerHTML=c.parts.map(r=>`<tr><td>${r.name}<br><span class="small">${r.stars} stars</span></td><td class="n">${rs(r.cut)} off</td><td class="n">${one(r.off*1)}</td><td class="n">${one(r.on*1)}</td><td class="n" style="color:${r.rise>0?'var(--gain)':'var(--loss)'}">${r.rise===null?'Not known':(r.rise>0?'+':'−')+Math.abs(Math.round(r.rise*100))+'%'}</td></tr>`).join('');
+  $('rivText').textContent=`From these rivals, our starting guess is that an offer lifts orders by about ${Math.round(c.lift*100)}%. It is only a clue. A rival may be running ads on the same days, and we cannot see that. The restaurant's own on/off days count for more.`;
+  // play
+  const bets=[...a.options.map(label),'Nothing, I keep it'];if(!bets.includes(st.bet))st.bet=bets[0];
+  $('bet').innerHTML=bets.map(x=>`<option${x===st.bet?' selected':''}>${x}</option>`).join('');
+}
+function play(){
+  const s=SHOPS[st.shop],keep=s.bill*(st.left[st.shop]??s.left)/100,key=st.shop+st.bet,t=st.wins[key]||(st.wins[key]=[0,0]);
+  if(st.bet.startsWith('Nothing')){$('result').textContent='You kept ₹3,000 and got no extra orders. Nothing gained, nothing lost.';$('tally').textContent='';return}
+  const p=APPS.indexOf(st.bet.split(' ')[0]),kind=st.bet.endsWith('ads')?'ads':'offer',m=(truth(s,p,kind,st.left[st.shop])+100)/keep*30;
+  const got=count(m,Math.random)+Math.round(bell(Math.random)*3),n=Math.max(0,got),net=n*keep-3000;t[0]++;if(net>0)t[1]++;
+  $('result').textContent=`You spent ₹3,000 and got ${n} extra orders. They left ${rs(n*keep)}, so you are ${rs(Math.abs(net))} ${net>=0?'up':'down'}.`;
+  $('tally').textContent=`${st.bet}: ${t[1]} of ${t[0]} ${t[0]===1?'month':'months'} made money.`}
+$('shop').onchange=e=>{st.shop=+e.target.value;st.app='';st.bet='';$('result').textContent="You haven't played this one yet.";$('tally').textContent='';draw()};
+$('next').onclick=()=>{$('shop').value=(st.shop+1)%SHOPS.length;$('shop').onchange({target:$('shop')})};
+$('peek').onclick=()=>{st.peek=!st.peek;draw()};
+$('app').onchange=e=>{st.app=e.target.value;draw()};$('source').onchange=e=>{st.source=e.target.value;draw()};$('weeks').onchange=e=>{st.weeks=+e.target.value;draw()};
+$('left').oninput=e=>{st.left[st.shop]=+e.target.value;draw()};$('bet').onchange=e=>{st.bet=e.target.value};$('play').onclick=play;
+const start=d=>{Object.assign(st,d||{});draw()};
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script>
+</body></html>

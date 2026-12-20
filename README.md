@@ -14,8 +14,9 @@ That is all. You do not need to install anything.
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The page you see and click |
-| `engine.js` | The brain. It makes up the restaurants and works out the advice |
+| `index.html` | The simple page. Start here |
+| `details.html` | The full page with every number, for when you want to dig in |
+| `engine.js` | The engine, or backend. It makes up the restaurants and works out the advice |
 | `check.js` | Marks the advice, like a teacher with an answer sheet |
 | `stress.js` | Changes our assumptions, to see if the advice still holds |
 | `README.md` | This note |
@@ -35,14 +36,13 @@ That is all. You do not need to install anything.
 | `offer` | Rupees off each order on a day when the offer runs |
 | `extra`, `lift` | The hidden truth. The adviser never sees these |
 
-## Save a version
+## Change the live page
 
-This folder is already a Git repo. Git is like "save game": each save is a point you can go back to.
-It stays on this laptop unless you choose to send it somewhere.
+1. On GitHub, open the repo and click **Add file**, then **Upload files**.
+2. Drag in the changed files. Files with the same name are replaced.
+3. Click **Commit changes** and wait a few minutes.
+4. Open the live page and press Cmd + Shift + R.
 
-After a change, open a terminal in this folder and type:
+Never upload real restaurant data while the repo is public.
 
-    git add .
-    git commit -m "what I changed"
-
-To run the checks you need Node.js installed. Then type `node check.js`.
+To run the checks you need Node.js installed. Then type `node check.js` in a terminal.
